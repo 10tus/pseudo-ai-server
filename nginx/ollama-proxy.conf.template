@@ -1,0 +1,47 @@
+server {
+    listen 11434;
+    server_name _;
+
+    location = / {
+        default_type text/plain;
+        return 200 'ollama-proxy';
+    }
+
+    # Model discovery must never wake the Modal GPU.
+    # Edit nginx/tags.json to list additional pulled models.
+    location = /api/tags {
+        default_type application/json;
+        alias /etc/nginx/static/tags.json;
+    }
+
+    location = /api/version {
+        default_type application/json;
+        return 200 '{"version":"0.40.23"}';
+    }
+
+    location = /api/ps {
+        default_type application/json;
+        return 200 '{"models":[]}';
+    }
+
+    # Only real inference calls are forwarded to Modal (with proxy-token auth).
+    location ~ ^/api/(chat|generate|embed|embeddings|show)(/.*)?$ {
+        proxy_pass ${MODAL_OLLAMA_URL};
+        proxy_http_version 1.1;
+        proxy_ssl_server_name on;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Authorization "Bearer ${MODAL_PROXY_TOKEN}";
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_request_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        chunked_transfer_encoding on;
+    }
+
+    location / {
+        default_type application/json;
+        return 404 '{"error":"not proxied to Modal"}';
+    }
+}

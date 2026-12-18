@@ -1,0 +1,19 @@
+{
+  "models": [
+    {
+      "name": "qwen4:35b-a3b",
+      "model": "qwen4:35b-a3b",
+      "modified_at": "2026-01-01T00:00:00Z",
+      "size": 36981013760,
+      "digest": "",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen4",
+        "families": ["qwen4"],
+        "parameter_size": "35B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  ]
+}
